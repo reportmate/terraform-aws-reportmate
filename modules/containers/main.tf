@@ -323,7 +323,7 @@ resource "aws_lb_listener" "https" {
   load_balancer_arn = aws_lb.main[0].arn
   port              = 443
   protocol          = var.acm_certificate_arn == "" ? "HTTP" : "HTTPS"
-  ssl_policy        = var.acm_certificate_arn == "" ? null : "ELBSecurityPolicy-2016-08"
+  ssl_policy        = var.acm_certificate_arn == "" ? null : var.ssl_policy
   certificate_arn   = var.acm_certificate_arn == "" ? null : var.acm_certificate_arn
 
   # With cdn_origin_restriction, anything that did not come through the CDN

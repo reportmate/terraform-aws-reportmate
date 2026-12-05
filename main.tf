@@ -202,6 +202,7 @@ module "containers" {
   public_api_url      = var.public_api_url
   demo_mode           = var.enable_demo_loop
   acm_certificate_arn = var.acm_certificate_arn
+  ssl_policy          = var.ssl_policy
 
   ingress_mode            = var.ingress_mode
   tasks_in_public_subnets = var.tasks_in_public_subnets

@@ -138,6 +138,12 @@ variable "acm_certificate_arn" {
   default     = ""
 }
 
+variable "ssl_policy" {
+  description = "ALB security policy for the HTTPS listener."
+  type        = string
+  default     = "ELBSecurityPolicy-TLS13-1-2-PQ-2025-09"
+}
+
 # --- Scaling and platform ---
 
 variable "api_min_count" {
