@@ -486,6 +486,12 @@ variable "acm_certificate_arn" {
   default     = ""
 }
 
+variable "ssl_policy" {
+  description = "ALB security policy for the HTTPS listener. The default accepts TLS 1.3 and 1.2 and offers hybrid post-quantum (ML-KEM) key exchange to clients that support it. Not used in express ingress mode."
+  type        = string
+  default     = "ELBSecurityPolicy-TLS13-1-2-PQ-2025-09"
+}
+
 
 
 
