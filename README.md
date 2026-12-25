@@ -10,7 +10,7 @@ Development guide: [wiki](wiki/README.md)
 
 - **Compute**: ECS Fargate (API + Frontend services)
 - **Database**: RDS PostgreSQL 16
-- **Registry**: ECR (API + Frontend repositories)
+- **Registry**: ECR (API, frontend and maintenance repositories, plus demo loop when enabled)
 - **Networking**: VPC, public/private subnets, NAT Gateway, ALB (or an existing VPC, and optionally ECS Express Mode instead of the ALB)
 - **Secrets**: AWS Secrets Manager
 - **Monitoring**: CloudWatch Logs + SNS alerts
@@ -19,30 +19,39 @@ Development guide: [wiki](wiki/README.md)
 ## Prerequisites
 
 - AWS CLI configured (`~/.aws/credentials`)
-- Terraform >= 1.5 and AWS provider 6.71 or later
+- Terraform >= 1.5 and AWS provider 6.71 or later (below 7.0)
 - S3 bucket + DynamoDB table for state backend
 
 ## Quick Start
 
-```bash
-# 1. Initialize backend
-cp terraform.tfvars.example terraform.tfvars
-# Edit terraform.tfvars with real values
+Copy the example variables file, then edit `terraform.tfvars` with real values:
 
-# 2. Create backend config
+```bash
+cp terraform.tfvars.example terraform.tfvars
+```
+
+Create the backend config. `bootstrap/` creates a bucket and lock table with these names:
+
+```bash
 cat > backend.hcl <<EOF
 bucket         = "reportmate-terraform-state"
 key            = "prod/terraform.tfstate"
 region         = "ca-central-1"
-dynamodb_table = "reportmate-terraform-locks"
+dynamodb_table = "reportmate-terraform-lock"
 encrypt        = true
 EOF
+```
 
-# 3. Initialize and plan
+Initialize and plan:
+
+```bash
 terraform init -backend-config=backend.hcl
 terraform plan
+```
 
-# 4. Apply
+Apply:
+
+```bash
 terraform apply
 ```
 
@@ -118,17 +127,37 @@ Anything that reaches the ALB without going through the CDN is refused. That inc
 
 ## Container Deployment
 
-After `terraform apply`, push images to ECR:
+After `terraform apply`, push images to ECR. The API and frontend services each need one.
+
+Authenticate with ECR:
 
 ```bash
-# Authenticate with ECR
 aws ecr get-login-password --region ca-central-1 | docker login --username AWS --password-stdin <account>.dkr.ecr.ca-central-1.amazonaws.com
+```
 
-# Mirror the prebuilt API image from GHCR to ECR (the reportmate-api repo CI builds it)
+Mirror the prebuilt API image from GHCR to ECR (the reportmate-api repo CI builds it):
+
+```bash
 docker pull --platform linux/amd64 ghcr.io/reportmate/reportmate-api:latest
 docker tag ghcr.io/reportmate/reportmate-api:latest <account>.dkr.ecr.ca-central-1.amazonaws.com/reportmate-api:latest
 docker push <account>.dkr.ecr.ca-central-1.amazonaws.com/reportmate-api:latest
-
-# Update ECS service
-aws ecs update-service --cluster reportmate-prod-cluster --service reportmate-prod-api --force-new-deployment
 ```
+
+Mirror the prebuilt frontend image the same way (the reportmate-app-web repo CI builds it):
+
+```bash
+docker pull --platform linux/amd64 ghcr.io/reportmate/web:latest
+docker tag ghcr.io/reportmate/web:latest <account>.dkr.ecr.ca-central-1.amazonaws.com/reportmate-frontend:latest
+docker push <account>.dkr.ecr.ca-central-1.amazonaws.com/reportmate-frontend:latest
+```
+
+Update the ECS services:
+
+```bash
+aws ecs update-service --cluster reportmate-prod-cluster --service reportmate-prod-api --force-new-deployment
+aws ecs update-service --cluster reportmate-prod-cluster --service reportmate-prod-frontend --force-new-deployment
+```
+
+These service names are for the default ALB mode. With `ingress_mode = "express"` they are `reportmate-prod-api-express` and `reportmate-prod-frontend-express`.
+
+The scheduled maintenance task runs `reportmate-maintenance:latest` from ECR. Nothing in this repository builds or pushes that image; its source is [`modules/maintenance`](https://github.com/reportmate/terraform-azurerm-reportmate/tree/main/modules/maintenance) in the Azure repository.
