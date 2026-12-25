@@ -375,7 +375,8 @@ resource "aws_lb_target_group" "frontend" {
   target_type = "ip"
 
   health_check {
-    path                = "/"
+    # "/" redirects to sign-in, which the matcher below counts as unhealthy.
+    path                = "/api/healthz"
     healthy_threshold   = 2
     unhealthy_threshold = 5
     timeout             = 10
