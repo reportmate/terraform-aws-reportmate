@@ -4,7 +4,7 @@ A sample Terraform configuration for deploying ReportMate on AWS, as the AWS cou
 
 This is a reference to adapt, not a turnkey deployment. Fork or copy it, then set your own region, names, domains, sizing, state backend and secrets before you plan anything. It carries no organization's real values, and nothing here deploys automatically.
 
-Development guide: [wiki](wiki/README.md)
+Development guide: [docs/development.md](docs/development.md)
 
 ## Architecture
 
@@ -161,3 +161,7 @@ aws ecs update-service --cluster reportmate-prod-cluster --service reportmate-pr
 These service names are for the default ALB mode. With `ingress_mode = "express"` they are `reportmate-prod-api-express` and `reportmate-prod-frontend-express`.
 
 The scheduled maintenance task runs `reportmate-maintenance:latest` from ECR. Nothing in this repository builds or pushes that image; its source is [`modules/maintenance`](https://github.com/reportmate/terraform-azurerm-reportmate/tree/main/modules/maintenance) in the Azure repository.
+
+## Documentation
+
+The [wiki](https://github.com/reportmate/terraform-aws-reportmate/wiki) is published from the [`wiki/`](wiki) folder. Change a page there by pull request; edits made directly on the wiki are overwritten.

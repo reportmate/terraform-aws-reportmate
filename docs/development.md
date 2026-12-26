@@ -1,4 +1,4 @@
-# ReportMate AWS infrastructure wiki
+# ReportMate AWS infrastructure development guide
 
 This repository is a sample Terraform configuration for running ReportMate on AWS, meant to be copied and adapted rather than deployed as is. It provisions the network, PostgreSQL database, container services, secrets, authentication, messaging, scheduled maintenance and monitoring that the ReportMate API and web dashboard run on, as the AWS counterpart to the Azure deployment.
 
@@ -44,4 +44,4 @@ The [Terraform workflow](../.github/workflows/terraform.yml) runs on pull reques
 
 ## Documentation ownership
 
-Keep this wiki as the entry point and update the linked pages where the facts belong: setup in the README, inputs in `variables.tf`, and module behaviour beside each module. Examples use fictional data. Real `terraform.tfvars` and `backend.hcl` files, account IDs, domain names, credentials and organization-specific operations belong with their deployment owner and are never committed.
+Keep this page as the entry point and update the linked pages where the facts belong: setup in the README, inputs in `variables.tf`, and module behaviour beside each module. Examples use fictional data. Real `terraform.tfvars` and `backend.hcl` files, account IDs, domain names, credentials and organization-specific operations belong with their deployment owner and are never committed.
